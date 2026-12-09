@@ -189,7 +189,7 @@ def print_targets(plan_id: str, start: str = '', month: str = ''):
     Theme.page('週間売上目標',app_name='mirai-kessan');ui.add_css(TARGET_CSS)
     with ui.row().classes('target-print-controls'):
         ui.button('予測へ戻る',on_click=lambda:ui.navigate.to('/mirai-kessan/forecast?month='+plan['month']))
-        ui.button('印刷・PDF保存',icon='print',on_click=lambda:ui.run_javascript('window.print()'))
+        ui.button('印刷・PDF保存',icon='print').on('click',js_handler='() => window.print()')
     with ui.column().classes('target-print-sheet w-full').style('max-width:1100px;margin:auto;padding:20px'):
         ui.html('<h1>みんなで目指す、今週の売上</h1>',sanitize=False)
         ui.label(f"{start} 〜 {(date.fromisoformat(start)+timedelta(days=6)).isoformat()} ／ {'自動計算日' if plan_id == 'automatic' else '保存日'} {plan['created_at'][:10]}")

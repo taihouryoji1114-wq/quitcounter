@@ -74,7 +74,7 @@ def financial_reports_page():
                 ui.button("集計する", icon="calculate", on_click=update_report).props("unelevated no-caps").classes("grow")
                 ui.button("PDFとして保存", icon="picture_as_pdf", on_click=download_pdf).props(
                     "unelevated no-caps color=negative").classes("grow")
-                ui.button("紙に印刷", icon="print", on_click=lambda: ui.run_javascript("window.print()" )).props(
+                ui.button("紙に印刷", icon="print").on("click", js_handler="() => window.print()").props(
                     "outline no-caps").classes("grow")
 
         with ui.card().classes("surface-card report-controls w-full q-pa-md q-mb-md"):
@@ -193,7 +193,7 @@ def report_shell(title, subtitle):
     content = Theme.shell(title, subtitle, back_to="/mirai-kessan/reports")
     with content:
         with ui.row().classes("report-controls w-full gap-2 q-mb-md"):
-            ui.button("紙・PDFで出力", icon="print", on_click=lambda: ui.run_javascript("window.print()")) \
+            ui.button("紙・PDFで出力", icon="print").on("click", js_handler="() => window.print()") \
                 .props("unelevated no-caps").classes("grow")
             ui.button("資料一覧", icon="folder_open", on_click=lambda: ui.navigate.to("/mirai-kessan/reports")) \
                 .props("outline no-caps").classes("grow")
