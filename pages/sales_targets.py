@@ -189,7 +189,15 @@ def print_targets(plan_id: str, start: str = '', month: str = ''):
     Theme.page('週間売上目標',app_name='mirai-kessan');ui.add_css(TARGET_CSS)
     with ui.row().classes('target-print-controls'):
         ui.button('予測へ戻る',on_click=lambda:ui.navigate.to('/mirai-kessan/forecast?month='+plan['month']))
-        ui.button('印刷・PDF保存',icon='print').on('click',js_handler='() => window.print()')
+        ui.button('紙に印刷',icon='print').on('click',js_handler='() => window.print()')
+        def download_week_pdf():
+            if not require_permission('future_dashboard','/mirai-kessan/input'):return
+            from core.weekly_target_pdf import weekly_target_pdf
+            end=(date.fromisoformat(start)+timedelta(days=6)).isoformat()
+            pdf=weekly_target_pdf(target_table(plan,start,True),f'{start} 〜 {end} ／ 計算日 {today_jst().isoformat()} ／ 金額は税込')
+            ui.download.content(pdf,filename=f'週間売上目標_{start}.pdf',media_type='application/pdf')
+        ui.button('PDFを保存',icon='picture_as_pdf',on_click=download_week_pdf)
+        ui.label('印刷が開かない場合はPDFを保存し、PDFの共有メニューから印刷してください。').classes('text-sm w-full')
     with ui.column().classes('target-print-sheet w-full').style('max-width:1100px;margin:auto;padding:20px'):
         ui.html('<h1>みんなで目指す、今週の売上</h1>',sanitize=False)
         ui.label(f"{start} 〜 {(date.fromisoformat(start)+timedelta(days=6)).isoformat()} ／ {'自動計算日' if plan_id == 'automatic' else '保存日'} {plan['created_at'][:10]}")
