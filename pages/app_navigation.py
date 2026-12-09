@@ -12,10 +12,10 @@ def bottom_navigation(app_name):
         return
     if app_name == 'mirai-kessan':
         entries = [('ホーム','home','/mirai-kessan/dashboard'),('入力','edit_note','/mirai-kessan/input'),
-                   ('予測','query_stats','/mirai-kessan/forecast'),('記録','folder_open','/mirai-kessan/reports')]
+                   ('予測','query_stats','/mirai-kessan/forecast'),('グラフ','bar_chart','/mirai-kessan/graphs'),('記録','folder_open','/mirai-kessan/reports')]
         if not has_permission('future_dashboard'):
             entries = [entries[1]]
-        section = 2 if any(x in path for x in ('forecast','block-map','targets')) else 3 if any(x in path for x in ('/reports','/evaluation','/audit')) else 1 if any(x in path for x in ('input','sales','shiire','staffing','advances','details','attendance')) else 0
+        section = 3 if '/graphs' in path else 2 if any(x in path for x in ('forecast','block-map','targets')) else 4 if any(x in path for x in ('/reports','/evaluation','/audit')) else 1 if any(x in path for x in ('input','sales','shiire','staffing','advances','details','attendance')) else 0
         ui.add_head_html('<link rel="stylesheet" href="/static/mirai-navy.css?v=finance-organize-20261024">')
     else:
         entries = [('ホーム','home','/store-ops'),('在庫','inventory_2','/store-ops/inventory'),

@@ -370,42 +370,24 @@ def render_two_column_table(rows, first, second, total):
 
 
 def render_profit_block(values):
-    sales = max(int(values["sales_total"]), 0)
-    if not sales:
-        ui.label("売上を入力すると表示されます").classes("text-xs finance-readable q-pa-md")
-        return
-    cost = max(int(values["cost_total"]), 0)
-    gross = max(int(values["gross_profit"]), 0)
-    gross_base = max(gross, 1)
-    other = max(int(values["operating_expenses"]) - int(values["personnel"]), 0)
-    breakdown = (
-        ("人件費", int(values["personnel"]), "#4A9FD0"),
-        ("その他営業経費", other, "#909A95"),
-        ("営業利益" if values["operating_profit"] >= 0 else "営業損失",
-         abs(int(values["operating_profit"])), "#4B77B7" if values["operating_profit"] >= 0 else "#C85C57"),
-    )
-
-    def block(title, value, color, note="", classes=""):
-        with ui.element("div").classes(f"report-money-box {classes}").style(f"background:{color}"):
-            ui.label(title).classes("report-block-title")
-            ui.label(f"¥{value:,}").classes("report-block-value")
-            if note:
-                ui.label(note).classes("report-block-note")
-
-    cost_share = max(cost / sales, .02)
-    gross_share = max(gross / sales, .02)
-    with ui.element("div").classes("report-block-map").style(
-        f"grid-template-rows:{cost_share}fr {gross_share}fr"):
-        block("売上", sales, "#355F4C", "100%", "report-sales")
-        block("仕入れ・原価", cost, "#82988D", f"原価率 {cost / sales * 100:.1f}%", "report-cost")
-        block("粗利", int(values["gross_profit"]), "#4F8C70",
-              f"粗利率 {values['gross_profit'] / sales * 100:.1f}%", "report-gross")
-        with ui.element("div").classes("report-breakdown"):
-            for title, value, color in breakdown:
-                with ui.element("div").classes("report-money-box").style(
-                    f"background:{color};flex:{max(value / gross_base, .02)}"):
-                    ui.label(title).classes("report-block-title")
-                    ui.label(f"¥{value:,}").classes("report-block-value")
+    profit = values['operating_profit']
+    steps=[('売上',values['sales_total'],'sales'),('− 原価',values['cost_total'],'cost'),('＝ 粗利',values['gross_profit'],'gross'),('− 営業経費',values['operating_expenses'],'expense'),('＝ 営業利益' if profit>=0 else '＝ 営業損失',profit,'positive' if profit>=0 else 'negative')]
+    ui.add_css("""
+    .profit-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+    .profit-step{padding:14px 10px;border:1px solid #65756d;border-radius:14px;background:#202c27;color:#fff;min-width:0}
+    .profit-step-title{font-size:12px;font-weight:700;color:#fff!important}
+    .profit-step-value{font-size:clamp(15px,2.4vw,23px);font-weight:800;color:#fff!important;overflow-wrap:anywhere;margin-top:8px;line-height:1.3}
+    .profit-step.positive{background:#14583b;border-color:#4bcc90}.profit-step.negative{background:#762b32;border-color:#ff8e98}
+    .profit-detail{font-size:12px;padding:10px 0;color:inherit;font-weight:600}
+    @media screen and (max-width:600px){.profit-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.profit-step:last-child{grid-column:1/-1}.profit-step-value{font-size:23px}}
+    @media print{.profit-flow{grid-template-columns:repeat(5,minmax(0,1fr));break-inside:avoid}.profit-step{background:#f0f5f2!important;color:#10271b!important;border-color:#8ca396!important;padding:8px}.profit-step-title,.profit-step-value{color:#10271b!important}.profit-step.negative{background:#ffe9ea!important}.profit-step.negative .profit-step-value{color:#8d1621!important}.profit-step-value{font-size:13pt}.profit-detail{font-size:9pt}}
+    """)
+    with ui.element('div').classes('profit-flow'):
+        for label,amount,style in steps:
+            with ui.element('div').classes('profit-step '+style):
+                ui.label(label).classes('profit-step-title')
+                ui.label(f'¥{amount:,}').classes('profit-step-value')
+    ui.label(f"営業経費の内訳：人件費 ¥{values['personnel']:,} ＋ その他 ¥{values['operating_expenses']-values['personnel']:,}").classes('profit-detail')
 
 
 REPORT_CSS = """

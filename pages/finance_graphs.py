@@ -57,10 +57,22 @@ def finance_graphs(month: str = ''):
     with Theme.shell('経営グラフ','',brand='未来決算'):
         field=ui.input('対象月',value=selected).props('type=month outlined').classes('w-full')
         field.on('change',lambda:ui.navigate.to('/mirai-kessan/graphs?month='+str(field.value)))
-        kind=ui.toggle(['売上','利益','比率','曜日'],value='売上').classes('w-full')
+        kind=ui.toggle(['利益ブロック','売上','利益','比率','曜日'],value='利益ブロック').classes('w-full').props('spread no-caps')
         tax=ui.checkbox('消費税・元金返済を含む目安に切替',value=False).classes('w-full')
+        tax.set_visibility(False)
         @ui.refreshable
         def content():
+            if kind.value == '利益ブロック':
+                from pages.financial_reports import render_profit_block
+                if selected > today_jst().strftime('%Y-%m'):
+                    ui.label('この月はまだ実績がありません').classes('q-pa-md');return
+                y,m=map(int,selected.split('-'))
+                end=today_jst().isoformat() if selected==today_jst().strftime('%Y-%m') else f'{selected}-{monthrange(y,m)[1]:02d}'
+                report=build_financial_report(selected+'-01',end)
+                ui.label('売上から、利益になるまで').classes('text-lg font-bold q-mt-md q-mb-sm')
+                ui.label(f'{selected}-01 〜 {end} の入力済み実績').classes('text-xs q-mb-sm')
+                render_profit_block(report)
+                return
             outlook=month_outlook(selected)
             if kind.value=='売上':
                 ui.label('累計売上と、月間目標・損益分岐点').classes('font-bold q-mt-sm')
