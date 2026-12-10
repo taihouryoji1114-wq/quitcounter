@@ -60,12 +60,41 @@ def staffing_page(request: Request):
                     f"予定シフト分を含む（バイト予定給与 ¥{current_summary['planned_hourly_gross']:,}）"
                 ).classes("text-[8px] opacity-70")
             with ui.element("div").classes("staff-group-grid w-full q-mt-sm"):
-                for title, key in (("社員系", "salaried"), ("アルバイト", "hourly")):
+                for title, key in (("社員（役員含む）", "salaried"), ("アルバイト", "hourly")):
                     group = current_summary["groups"][key]
                     with ui.element("div").classes("staff-group-card"):
                         ui.label(title).classes("text-[9px] opacity-70")
                         ui.label(f"¥{group['company_cost']:,}").classes("text-base font-black")
-                        ui.label(f"給与 {group['gross_wages']:,}・交通 {group['transportation']:,}・保険 {group['employer_insurance']:,}").classes("text-[7px] opacity-70")
+                        ui.label("会社負担の保険・交通費込み").classes("text-xs text-white")
+        employee_cost = current_summary["groups"]["salaried"]
+        with ui.card().classes("w-full q-pa-md q-mb-sm").style("background:#142235;color:#fff;border:1px solid #52657d"):
+            ui.label("社員の人件費｜保険込み").classes("text-base font-bold text-white")
+            ui.label(f"{today_jst():%Y/%m/%d}まで・副社長／店長／社員の合計").classes("text-xs text-white")
+            ui.label(f"¥{employee_cost['company_cost']:,}").classes("text-3xl font-black text-white")
+            for label, key in (("給与（額面・日割り）", "gross_wages"),
+                               ("会社負担の社会保険・雇用保険・労災", "employer_insurance"),
+                               ("交通費", "transportation")):
+                with ui.row().classes("w-full justify-between items-center"):
+                    ui.label(label).classes("text-sm text-white").style("flex:1;min-width:0")
+                    ui.label(f"¥{employee_cost[key]:,}").classes("text-base font-bold text-white").style("white-space:nowrap")
+            ui.label("この合計を人件費・営業利益の計算に使用しています。").classes("text-sm text-white")
+            insurance_settings = staffing.insurance_settings()
+            insurance_rates = staffing.insurance_rates()
+            for name in staffing.SALARIED_STAFF:
+                if not salaries[name]:
+                    continue
+                setting = insurance_settings[name]
+                problems = []
+                if not setting["social"]:
+                    problems.append("社会保険の加入設定なし")
+                else:
+                    if not setting["standard_monthly"]:
+                        problems.append("標準報酬月額が未入力")
+                    if not insurance_rates["health"]:
+                        problems.append("健康保険料率が0％")
+                if problems:
+                    ui.label(f"要確認：{staff_display_name(name)} — {'・'.join(problems)}").classes("text-sm font-bold").style("color:#ffda80")
+            ui.label("保険は登録設定による計算額です。納付額との照合は下の「会社負担の社会保険設定」で確認してください。").classes("text-xs text-white")
         ui.label("社員3人の給与は日割りで自動反映されます。勤務時間の入力はアルバイトだけです。").classes("text-sm font-bold q-my-sm")
         from pages.payroll_forecast_details import render_payroll_details
         render_payroll_details(payroll_outlook)
