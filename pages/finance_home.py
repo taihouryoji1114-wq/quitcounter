@@ -54,6 +54,11 @@ def compact_finance_home(month):
     cost = report['cost_total']
     personnel = report['personnel']
     gross = report['gross_profit']
+    operating_profit = report['operating_profit']
+    predicted_sales = outlook['sales']
+    predicted_profit = outlook['profit']
+    predicted_profit_rate = (predicted_profit / predicted_sales
+                             if predicted_sales and predicted_sales > 0 and predicted_profit is not None else None)
     with ui.card().classes('surface-card w-full finance-ratios q-mb-sm'):
         with ui.row().classes('w-full justify-between items-center'):
             ui.label('現在の経営指標').classes('finance-gold')
@@ -63,6 +68,7 @@ def compact_finance_home(month):
                 ('原価率', cost / sales if sales > 0 else None, outlook['cost_rate']),
                 ('人件費率', personnel / sales if sales > 0 else None, outlook['personnel_rate']),
                 ('労働分配率', personnel / gross if gross > 0 else None, outlook['labor_rate']),
+                ('営業利益率', operating_profit / sales if sales > 0 else None, predicted_profit_rate),
             ):
                 with ui.column().classes('gap-1 items-center min-w-0'):
                     ui.label(label).classes('text-xs')
@@ -70,7 +76,6 @@ def compact_finance_home(month):
                     ui.label(('着地(参考) ' if outlook.get('payroll_provisional') and label != '原価率' else '着地 ')+(f'{predicted:.1%}' if predicted is not None else '—')).classes('finance-outlook-label')
 
     settled = report['settlement']
-    operating_profit = report['operating_profit']
     after_tax_and_loan = settled['post_repayment_profit']
     with ui.element('div').classes('finance-stat-grid finance-profit-grid w-full'):
         for label, value in [('原価', cost), ('粗利益', gross), ('営業利益', operating_profit), (settled['surplus_label'], after_tax_and_loan)]:
